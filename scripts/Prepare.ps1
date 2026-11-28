@@ -776,3 +776,6 @@ Write-Host "ZIP games now keep battery saves and save states beside the original
 
 # Add the optional native mGBA GBA/GB multi-system backend and its managed host.
 & (Join-Path $PSScriptRoot "Prepare.Mgba.ps1")
+
+# Apply Game Boy hardware compatibility fixes after all optional core layers are prepared.
+& (Join-Path $PSScriptRoot "Compat.ps1")
