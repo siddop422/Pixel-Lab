@@ -42,7 +42,7 @@ jobs:
         shell: pwsh
         run: |
           $sourceFiles = Get-ChildItem -Path ./vendor/GameboySharp,./native/mgba/managed -Filter "*.cs" -File -Recurse
-          $childCalls = $sourceFiles | Select-String -Pattern '\\bImGui\\.(BeginChild|EndChild|BeginChildFrame|EndChildFrame)\\s*\\('
+          $childCalls = $sourceFiles | Select-String -Pattern '\bImGui\.(BeginChild|EndChild|BeginChildFrame|EndChildFrame)\s*\('
           if ($childCalls) {
             $childCalls | ForEach-Object { Write-Host $_.Path $_.LineNumber $_.Line }
             throw "Manual ImGui child-window calls can trigger the cimgui EndChild assertion; replace them with bounded, non-child UI."
