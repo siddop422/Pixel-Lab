@@ -4,16 +4,16 @@
 
 PocketGB is a lightweight Windows desktop and Android emulator for Nintendo Game Boy, Game Boy Color, and Game Boy Advance cartridges. It uses the native mGBA core for broad cartridge compatibility, with save states, battery saves, keyboard/gamepad/touch input, configurable display filters, speed controls, and self-contained releases.
 
-## Latest release: PocketGB 1.7.0
+## Latest release: PocketGB 1.7.1
 
-**Released November 28, 2026.** Download the [Windows installer](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.0/PocketGB-Setup-1.7.0.exe), [maximum-compression portable 7z](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.0/PocketGB-Portable-1.7.0.7z), [portable ZIP](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.0/PocketGB-Portable-1.7.0.zip), or [Android APK](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.0/PocketGB-Android-1.7.0.apk). Verify Windows downloads with [SHA256SUMS.txt](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.0/SHA256SUMS.txt) and the APK with [SHA256-ANDROID.txt](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.0/SHA256-ANDROID.txt). See [all PocketGB releases](https://github.com/siddop422/Pixel-Lab/releases).
+**Released November 28, 2026.** Download the [Windows installer](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.1/PocketGB-Setup-1.7.1.exe), [maximum-compression portable 7z](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.1/PocketGB-Portable-1.7.1.7z), [portable ZIP](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.1/PocketGB-Portable-1.7.1.zip), or [Android APK](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.1/PocketGB-Android-1.7.1.apk). Verify Windows downloads with [SHA256SUMS.txt](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.1/SHA256SUMS.txt) and the APK with [SHA256-ANDROID.txt](https://github.com/siddop422/Pixel-Lab/releases/download/pocketgb-v1.7.1/SHA256-ANDROID.txt). See [all PocketGB releases](https://github.com/siddop422/Pixel-Lab/releases).
 
 | Download | What it is |
 | --- | --- |
-| **PocketGB-Setup-1.7.0.exe** | Windows 10/11 x64 per-user installer. It upgrades the existing PocketGB install. |
-| **PocketGB-Portable-1.7.0.7z** | Smallest portable download; solid LZMA2 maximum compression. |
-| **PocketGB-Portable-1.7.0.zip** | Portable folder for tools that prefer ZIP. |
-| **PocketGB-Android-1.7.0.apk** | Universal Android APK with four native CPU architectures. |
+| **PocketGB-Setup-1.7.1.exe** | Windows 10/11 x64 per-user installer. It upgrades the existing PocketGB install. |
+| **PocketGB-Portable-1.7.1.7z** | Smallest portable download; solid LZMA2 maximum compression. |
+| **PocketGB-Portable-1.7.1.zip** | Portable folder for tools that prefer ZIP. |
+| **PocketGB-Android-1.7.1.apk** | Universal Android APK with four native CPU architectures. |
 | **SHA256SUMS.txt / SHA256-ANDROID.txt** | SHA-256 checksums for the Windows packages and Android APK. |
 
 The portable archives contain one `PocketGB` folder. Extract it, open the folder and run `PocketGB.exe`; the native mGBA engine and runtime support files are kept beside the executable. `START-HERE.txt` is included in the folder.
@@ -24,11 +24,11 @@ The installer keeps the same application ID and install folder, so it upgrades a
 
 ## Android APK
 
-PocketGB Android 1.7.0 supports Android 6.0+ on ARM64, ARMv7, x86_64 and x86 devices. It includes the native mGBA core for GB, GBC and GBA, landscape touch controls, hardware-key input, document picker, stereo audio, pause/reset, speed/turbo, save states and battery saves. It supports raw cartridge files, ZIP and 7z archives, and supported PAK containers. The universal APK contains all four native libraries.
+PocketGB Android 1.7.1 supports Android 6.0+ on ARM64, ARMv7, x86_64 and x86 devices. It includes the native mGBA core for GB, GBC and GBA, landscape touch controls, hardware-key input, document picker, stereo audio, pause/reset, speed/turbo, save states and battery saves. It supports raw cartridge files, ZIP and 7z archives, and supported PAK containers. The universal APK contains all four native libraries.
 
 Read the [Android install/build guide](android/README.md). For seamless APK upgrades across releases, configure a persistent signing key in GitHub Actions secrets. When CI has to use its one-off fallback key, a later APK signed with a different key cannot update it in place; back up saves before uninstalling.
 
-## What's new in 1.7.0
+## What's new in 1.7.1
 
 - Safer native mGBA core cleanup when a cartridge core fails to initialise, plus regression tests that repeatedly alternate synthetic GB and GBA games in one emulator session.
 - Recoverable managed frame errors: the affected game pauses while the emulator window stays available.
