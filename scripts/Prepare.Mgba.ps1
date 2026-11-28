@@ -546,6 +546,142 @@ $fileBrowser = [System.IO.File]::ReadAllText($fileBrowserPath)
 $fileBrowser = Replace-ExactlyOnce $fileBrowser '        private static readonly string[] RomExtensions = { ".gb", ".gbc", ".sgb", ".zip", ".gba" };' '        private static readonly string[] RomExtensions = { ".gb", ".gbc", ".sgb", ".gba", ".gbx", ".agb", ".dmg", ".cgb", ".bin", ".rom", ".pak", ".zip", ".7z" };' "expanded game file filter"
 [System.IO.File]::WriteAllText($fileBrowserPath, $fileBrowser, [System.Text.UTF8Encoding]::new($false))
 
+# Remove the fragile ImGui child-window API from the ROM browser. Use bounded pages instead
+# so large directories remain navigable without BeginChild/EndChild native assertions.
+$fileBrowser = [System.IO.File]::ReadAllText($fileBrowserPath)
+$fileBrowser = Replace-ExactlyOnce $fileBrowser '        private string? _selectedFile;' @'
+        private string? _selectedFile;
+        private int _entryPage;
+'@ "ROM browser page state"
+$fileBrowser = Replace-ExactlyOnce $fileBrowser '            _selectedFile = null;
+            _isOpen = true;' '            _selectedFile = null;
+            _entryPage = 0;
+            _isOpen = true;' "ROM browser page reset"
+$drawStart = $fileBrowser.IndexOf("        private void DrawEntryList()")
+$drawEnd = $fileBrowser.IndexOf("        private void DrawFooter()", $drawStart)
+if ($drawStart -lt 0 -or $drawEnd -le $drawStart) { throw "Could not locate FileBrowser.DrawEntryList for child-window removal." }
+$newDraw = @'
+        private void DrawEntryList()
+        {
+            var entries = GetSubdirectories()
+                .Select(path => (Item: path, IsDirectory: true))
+                .Concat(GetRomFiles().Select(path => (Item: path, IsDirectory: false)))
+                .ToList();
+
+            const int pageSize = 14;
+            int pageCount = Math.Max(1, (entries.Count + pageSize - 1) / pageSize);
+            _entryPage = Math.Clamp(_entryPage, 0, pageCount - 1);
+
+            if (_entryPage > 0)
+            {
+                if (ImGui.Button("Previous page")) _entryPage--;
+            }
+            else
+            {
+                ImGui.TextDisabled("Previous page");
+            }
+
+            ImGui.SameLine();
+            ImGui.TextDisabled(string.Format("Page {0}/{1}  ·  {2} items", _entryPage + 1, pageCount, entries.Count));
+            ImGui.SameLine();
+
+            if (_entryPage + 1 < pageCount)
+            {
+                if (ImGui.Button("Next page")) _entryPage++;
+            }
+            else
+            {
+                ImGui.TextDisabled("Next page");
+            }
+
+            ImGui.Separator();
+
+            if (entries.Count == 0)
+            {
+                ImGui.TextDisabled("No folders or supported ROM files in this directory.");
+                return;
+            }
+
+            int first = _entryPage * pageSize;
+            int last = Math.Min(entries.Count, first + pageSize);
+            for (int i = first; i < last; i++)
+            {
+                var entry = entries[i];
+                string name = Path.GetFileName(entry.Item);
+                if (entry.IsDirectory) name = "[ " + name + " ]/";
+                bool selected = !entry.IsDirectory &&
+                    string.Equals(entry.Item, _selectedFile, StringComparison.OrdinalIgnoreCase);
+
+                if (ImGui.Selectable(name, selected, ImGuiSelectableFlags.AllowDoubleClick))
+                {
+                    if (entry.IsDirectory)
+                    {
+                        if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
+                        {
+                            _currentDirectory = entry.Item;
+                            _selectedFile = null;
+                            _entryPage = 0;
+                        }
+                    }
+                    else
+                    {
+                        _selectedFile = entry.Item;
+                        if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
+                            Choose(entry.Item);
+                    }
+                }
+            }
+        }
+
+'@
+$fileBrowser = $fileBrowser.Substring(0, $drawStart) + $newDraw + $fileBrowser.Substring($drawEnd)
+$fileBrowser = Replace-ExactlyOnce $fileBrowser '                _currentDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                _selectedFile = null;' '                _currentDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                _selectedFile = null;
+                _entryPage = 0;' "ROM browser home page reset"
+$fileBrowser = Replace-ExactlyOnce $fileBrowser '                    _currentDirectory = parent.FullName;
+                    _selectedFile = null;' '                    _currentDirectory = parent.FullName;
+                    _selectedFile = null;
+                    _entryPage = 0;' "ROM browser parent page reset"
+[System.IO.File]::WriteAllText($fileBrowserPath, $fileBrowser, [System.Text.UTF8Encoding]::new($false))
+
+# The optional debugger also used a child window for its scrolling serial log. Show a bounded,
+# automatically refreshed tail instead, which avoids every explicit child-window begin/end pair.
+$debugWindowPath = Join-Path $vendor "UI/DebugWindow.cs"
+$debugWindow = [System.IO.File]::ReadAllText($debugWindowPath)
+$oldSerialChild = @'
+                ImGui.BeginChild("ScrollingRegion", new System.Numerics.Vector2(0, 0), ImGuiChildFlags.None, ImGuiWindowFlags.HorizontalScrollbar);
+                ImGui.TextUnformatted(_emulator.SerialLog.ToString());
+                if (_autoScroll && ImGui.GetScrollY() >= ImGui.GetScrollMaxY())
+                {
+                    ImGui.SetScrollHereY(1.0f);
+                }
+                ImGui.EndChild();
+'@
+$newSerialTail = @'
+                string[] serialLines = _emulator.SerialLog.ToString()
+                    .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                const int visibleSerialLines = 20;
+                int firstSerialLine = _autoScroll
+                    ? Math.Max(0, serialLines.Length - visibleSerialLines)
+                    : 0;
+                int lastSerialLine = Math.Min(serialLines.Length, firstSerialLine + visibleSerialLines);
+                if (serialLines.Length == 0)
+                {
+                    ImGui.TextDisabled("No serial output yet.");
+                }
+                else
+                {
+                    for (int i = firstSerialLine; i < lastSerialLine; i++)
+                        ImGui.TextUnformatted(serialLines[i]);
+                    ImGui.TextDisabled(string.Format("Showing {0} of {1} lines.", lastSerialLine - firstSerialLine, serialLines.Length));
+                }
+'@
+$debugWindow = Replace-ExactlyOnce $debugWindow $oldSerialChild $newSerialTail "debug serial child-window removal"
+[System.IO.File]::WriteAllText($debugWindowPath, $debugWindow, [System.Text.UTF8Encoding]::new($false))
+
+Write-Host "All PocketGB child-window UI calls removed; browser now uses bounded pages." -ForegroundColor Green
+
 $windowPath = Join-Path $vendor "UI/GameWindow.cs"
 $window = [System.IO.File]::ReadAllText($windowPath)
 $window = Replace-ExactlyOnce $window '                if (extension is ".gb" or ".gbc" or ".sgb" or ".zip" or ".gba")' '                if (extension is ".gb" or ".gbc" or ".sgb" or ".gba" or ".gbx" or ".agb" or ".dmg" or ".cgb" or ".bin" or ".rom" or ".pak" or ".zip" or ".7z")' "expanded drag and drop routing"

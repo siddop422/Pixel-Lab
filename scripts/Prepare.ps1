@@ -107,14 +107,15 @@ if (-not $window.Contains('private void DrawWelcomeScreen()')) {
                 ImGui.Separator();
                 ImGui.TextDisabled("RECENT GAMES");
 
-                ImGui.BeginChild("##pocketgb-recent-games", new Vector2(0f, 132f), ImGuiChildFlags.Borders);
                 if (_config.RecentRoms.Count == 0)
                 {
                     ImGui.TextDisabled("No recent games yet. Load your first ROM to begin.");
                 }
                 else
                 {
-                    int count = Math.Min(6, _config.RecentRoms.Count);
+                    // Keep this panel free of ImGui child windows. A child-window assertion in
+                    // cimgui can abort the whole process when multiple GL/ImGui contexts coexist.
+                    int count = Math.Min(5, _config.RecentRoms.Count);
                     for (int i = 0; i < count; i++)
                     {
                         string path = _config.RecentRoms[i];
@@ -128,7 +129,6 @@ if (-not $window.Contains('private void DrawWelcomeScreen()')) {
                         if (!exists) ImGui.EndDisabled();
                     }
                 }
-                ImGui.EndChild();
             }
             ImGui.End();
         }
