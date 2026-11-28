@@ -164,7 +164,7 @@ jobs:
           $sevenZip = Join-Path $env:ProgramFiles "7-Zip\\7z.exe"
           Push-Location ./dist
           try {
-            & $sevenZip a -t7z -mx=9 -m0=lzma2 -ms=on ./PocketGB-Portable-1.7.1.7z ./PocketGB
+            & $sevenZip a -t7z -mx=9 -m0=lzma2 -md=64m -mfb=273 -mmt=on -ms=on ./PocketGB-Portable-1.7.1.7z ./PocketGB
             if ($LASTEXITCODE -ne 0) { throw "7-Zip portable archive creation failed." }
           } finally { Pop-Location }
 
