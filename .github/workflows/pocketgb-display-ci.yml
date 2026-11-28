@@ -170,9 +170,9 @@ jobs:
 
           # Re-open and test both archives after creation so truncated or corrupt packages
           # can never be uploaded as release downloads.
-          & $sevenZip t ./PocketGB-Portable-1.7.1.7z
+          & $sevenZip t ./dist/PocketGB-Portable-1.7.1.7z
           if ($LASTEXITCODE -ne 0) { throw "Portable 7z archive integrity test failed." }
-          & $sevenZip t ./PocketGB-Portable-1.7.1.zip
+          & $sevenZip t ./dist/PocketGB-Portable-1.7.1.zip
           if ($LASTEXITCODE -ne 0) { throw "Portable ZIP archive integrity test failed." }
 
           $publishBytes = (Get-ChildItem ./dist/PocketGB -File -Recurse | Measure-Object Length -Sum).Sum
