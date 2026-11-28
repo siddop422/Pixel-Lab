@@ -348,7 +348,7 @@ namespace GameboySharp
         {
             writer.Write(_ramEnabled);
             writer.Write((_bank2 << _upperShift) | (_bank1 & _lowBankMask));
-            writer.Write(_bank2);
+            writer.Write(_mode ? _bank2 : 0);
             writer.Write(_mode);
             writer.Write(_ramData.Length);
             writer.Write(_ramData);
