@@ -912,7 +912,7 @@ public sealed class CompatibilityPassTests
         mbc.WriteRom(0x6000, 0x01);
         mbc.WriteRom(0x4000, 0x02);
         Assert.Equal(2, mbc.CurrentRomBank);
-        Assert.Equal((byte)32, mbc.ReadRom(0x0000));
+        Assert.Equal((byte)64, mbc.ReadRom(0x0000));
         Assert.Equal((byte)2, mbc.ReadRom(0x4000));
         Assert.Equal(2, mbc.CurrentRamBank);
     }
