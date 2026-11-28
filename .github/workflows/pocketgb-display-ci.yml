@@ -168,6 +168,13 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "7-Zip portable archive creation failed." }
           } finally { Pop-Location }
 
+          # Re-open and test both archives after creation so truncated or corrupt packages
+          # can never be uploaded as release downloads.
+          & $sevenZip t ./PocketGB-Portable-1.7.1.7z
+          if ($LASTEXITCODE -ne 0) { throw "Portable 7z archive integrity test failed." }
+          & $sevenZip t ./PocketGB-Portable-1.7.1.zip
+          if ($LASTEXITCODE -ne 0) { throw "Portable ZIP archive integrity test failed." }
+
           $publishBytes = (Get-ChildItem ./dist/PocketGB -File -Recurse | Measure-Object Length -Sum).Sum
           Write-Host ("Staged portable folder: {0:N2} MiB" -f ($publishBytes / 1MB))
           Get-ChildItem ./dist -File | ForEach-Object {
